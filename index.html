@@ -930,7 +930,7 @@ function lsInfo(){try{let t=0;const ks=Object.keys(localStorage).map(k=>{const n
 function autoReport(text,it){
   if(!GAS||!RPT||!token)return;
   const extra=it&&it.a&&it.a[0]&&it.a[0].id?`\n案件 id：${it.a[0].id}`+(it.a[0].ms?`，拍攝日送出 ${it.a[0].ms.shoot.date||'（空白）'}`:''):'';
-  call('apiReport',token,{text:'（自動回報）'+text+extra,page:page,ver:'11/28 18:18',ua:navigator.userAgent+' '+innerWidth+'x'+innerHeight,errors:ERRS.join('\n')+'\n'+lsInfo(),pending:Data.outbox().length}).catch(()=>{});
+  call('apiReport',token,{text:'（自動回報）'+text+extra,page:page,ver:'11/29 14:55',ua:navigator.userAgent+' '+innerWidth+'x'+innerHeight,errors:ERRS.join('\n')+'\n'+lsInfo(),pending:Data.outbox().length}).catch(()=>{});
 }
 const OUTBOX_KEY='mizu_outbox_v1';
 window.addEventListener('beforeunload',e=>{if(GAS&&Data.outbox().length){e.preventDefault();e.returnValue=''}});
@@ -1085,6 +1085,11 @@ function startApp(){
   route();
   if(GAS&&CHAT){chatPull();chatLoop()}
   if(GAS&&!poll)poll=setInterval(async()=>{if(document.hidden||document.getElementById('modalRoot').innerHTML)return;try{await Data.reload();route()}catch(e){}},60000);
+  // 手機切回網頁時（從背景回來、換分頁回來）馬上跟 Google 同步：iPhone 在背景時計時器會暫停，回來不會重新載入
+  if(GAS&&!window._wk){window._wk=1;let busy=false;
+    const wake=async()=>{if(busy||document.hidden||!token||!me||document.getElementById('modalRoot').innerHTML)return;if(lastSync&&Date.now()-lastSync<10000)return;
+      busy=true;try{await Data.refresh()}catch(e){}finally{busy=false}};
+    document.addEventListener('visibilitychange',wake);addEventListener('pageshow',e=>{if(e.persisted)wake()});addEventListener('focus',wake)}
 }
 async function logout(){await Data.logout();document.getElementById('app').classList.add('hidden');renderLogin()}
 
@@ -1498,6 +1503,7 @@ function openCropper(file,onDone){
   img.src=url;
 }
 const ANN=[
+{id:'2026-11-29-1200',date:'11/29',title:'手機會自動同步了',items:[['同步','在電腦改完，手機切回網頁就會馬上更新，不用再等或重新整理']]},
 ...(IGD?[{id:'2026-11-28-1800',date:'11/28',title:'IG 數據面板 📊',items:[['數據','左邊多了「數據」，可以看每篇貼文的瀏覽、觸及、讚、留言、收藏、分享和互動率，每天早上 6 點自動更新'],['排序','點表格上方的欄位就能排序，🏆 是這段期間瀏覽前三名'],['連到案件','可以把業配貼文連到對應的案子']]}]:[]),
 {id:'2026-11-28-1200',date:'11/28',title:'規格多三個選項',items:[['規格','新增「與廠商協作」「指定米米協作」「指定00協作」，編輯案件時可以勾']]},
 ...(CALF?[{id:'2026-11-20-1200',date:'11/20',title:'日曆可以篩選了 📅',items:[['篩選','日曆上方可以選只看拍攝、腳本、AC、過稿、上線或匯款，可以一次選好幾種，按「全部」就回來'],['會記住','選好的篩選會記在這台電腦，下次打開還是一樣']]}]:[]),
@@ -2080,7 +2086,7 @@ function openReport(){
     LS.set('mizu_rpt_seen',list.reduce((a,r)=>((r.doneAt||r.at)>a?(r.doneAt||r.at):a),LS.get('mizu_rpt_seen')||''))};
   b.onclick=async()=>{
     const t=inp.value.trim();if(!t){toast('請寫一下發生什麼事',true);return}
-    const r={text:t,page:page,ver:'11/28 18:18',ua:navigator.userAgent+' '+innerWidth+'x'+innerHeight,errors:ERRS.join('\n')+'\n'+lsInfo(),pending:Data.outbox?Data.outbox().length:0};
+    const r={text:t,page:page,ver:'11/29 14:55',ua:navigator.userAgent+' '+innerWidth+'x'+innerHeight,errors:ERRS.join('\n')+'\n'+lsInfo(),pending:Data.outbox?Data.outbox().length:0};
     b.disabled=true;
     try{
       if(GAS)await call('apiReport',token,r);
@@ -2131,7 +2137,7 @@ function renderProfile(){
     ${u.lineBound?`<div>每天晚上 9 點，會把你隔天要做的事和逾期項目傳到 LINE。</div><div class="hint">換手機或想重新綁定，再按一次下面的按鈕就好。</div>`:
       `<div>綁定之後，每天晚上 9 點會把你隔天要做的事傳到 LINE。</div>`}
     <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn${u.lineBound?'':' primary'}" id="lineCode">產生綁定碼</button><span id="lineOut"></span></div></div></div>
-  <div class="muted small" style="text-align:center;margin:-4px 0 12px">MIZU 版本 11/28 18:18</div>
+  <div class="muted small" style="text-align:center;margin:-4px 0 12px">MIZU 版本 11/29 14:55</div>
   <div class="card"><div class="card-h"><h3>修改密碼</h3><button class="btn" id="lo">登出</button></div><div class="card-b"><div class="form" style="max-width:640px">
     <div class="fi"><label>目前密碼</label><input class="inp" id="op" type="password" autocomplete="current-password"></div>
     <div class="fi"><label>新密碼（至少 6 個字，英文數字都可以）</label><input class="inp" id="np" type="password" autocomplete="new-password"></div>
