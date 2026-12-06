@@ -6,10 +6,10 @@
  */
 const TZ = 'Asia/Taipei';
 const CASE_COLS = ['id','案名','品牌','歸屬','接案人','規格','狀態','實拿金額','分帳方式','00固定金額','米米固定金額',
-  '拍攝日','拍攝完成','腳本日','腳本完成','AC日','AC完成','廠商過稿日','廠商過稿完成','上線日','上線完成','匯款日','匯款完成',
+  '拍攝日','拍攝完成','腳本日','腳本完成','AC日','AC完成','BC日','BC完成','廠商過稿日','廠商過稿完成','上線日','上線完成','匯款日','匯款完成',
   '廠商聯絡人','相關連結','備註','最後修改','修改時間'];
 const EXP_COLS = ['id','日期','分類','金額','誰付的','相關案件id','說明'];
-const MS = [['shoot','拍攝'],['script','腳本'],['review','AC'],['approve','廠商過稿'],['publish','上線'],['payment','匯款']];
+const MS = [['shoot','拍攝'],['script','腳本'],['review','AC'],['bc','BC'],['approve','廠商過稿'],['publish','上線'],['payment','匯款']];
 const TO_KEY = {'00':'00','0':'00','米米':'mimi','mimi':'mimi','Mizu':'mizu','MIZU':'mizu','mizu':'mizu'};
 const TO_LABEL = {'00':'00','mimi':'米米','mizu':'Mizu'};
 
@@ -20,7 +20,7 @@ const CALS = {
   'mizu': 'mizu.zipp@gmail.com'   // Mizu 案放 mizu.zipp 的預設日曆（原本是「mizu 米事」）
 };
 // 日曆上的事件名稱，照你們原本的寫法：「拍攝｜案名」
-const CAL_WORD = { shoot: '拍攝', script: '腳本', review: 'AC', approve: '過稿', publish: '上線', payment: '匯款' };
+const CAL_WORD = { shoot: '拍攝', script: '腳本', review: 'AC', bc: 'BC', approve: '過稿', publish: '上線', payment: '匯款' };
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('MIZU')
@@ -163,9 +163,26 @@ function migrateAC_() {
   const h = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0].map(String);
   [['校稿日', 'AC日'], ['校稿完成', 'AC完成']].forEach(([a, b]) => { const i = h.indexOf(a); if (i >= 0) s.getRange(1, i + 1).setValue(b); });
 }
+// 12/6 新增「BC日／BC完成」：插在「AC完成」後面（寫入是照欄位順序，所以一定要插在這裡）
+function migrateBC_() {
+  const s = sh_('案件');
+  const h = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0].map(String);
+  if (h.indexOf('BC日') >= 0) return;
+  const i = h.indexOf('AC完成');
+  if (i < 0) throw new Error('案件分頁找不到「AC完成」欄');
+  s.insertColumnsAfter(i + 1, 2);
+  s.getRange(1, i + 2, 1, 2).setValues([['BC日', 'BC完成']]);
+  const n = Math.max(s.getMaxRows() - 1, 1);
+  const dc = s.getRange(2, i + 2, n, 1), cc = s.getRange(2, i + 3, n, 1);
+  dc.clearDataValidations().clearContent().setNumberFormat('yyyy-mm-dd');
+  cc.clearContent().setNumberFormat('General');
+  const lr = s.getLastRow();
+  if (lr >= 2) s.getRange(2, i + 3, lr - 1, 1).insertCheckboxes();
+}
 function casesFromSheet_() {
   let c = table_('案件');
   if (c.h.indexOf('校稿日') >= 0) { migrateAC_(); c = table_('案件'); }
+  if (c.h.indexOf('BC日') < 0) { migrateBC_(); c = table_('案件'); }
   const cases = c.rows.map(r => {
     const g = k => r[c.h.indexOf(k)];
     const ms = {}, tt = parseTimes_(c.h.indexOf('時間') >= 0 ? g('時間') : '');
@@ -398,7 +415,9 @@ function apiCalendar(token, from, to) {
 function apiSaveCase(token, c) {
   const me = auth_(token);
   return withLock_(() => {
-    const cur = table_('案件');
+    let cur = table_('案件');
+    if (cur.h.indexOf('BC日') < 0) { migrateBC_(); cur = table_('案件'); }
+    MS.forEach(([k]) => { if (!c.ms[k]) c.ms[k] = { date: '', time: '', done: false }; }); // 舊版網頁沒有 BC
     const old = cur.rows.find(r => String(r[0]) === String(c.id));
     if (old) {
       const o = key_(old[cur.h.indexOf('歸屬')]);
@@ -542,10 +561,10 @@ function responsible_(c, k) {
   if (c.owner !== 'mizu') return [c.owner];
   if (k === 'shoot') return ['00', 'mimi'];
   if (k === 'script') return ['00'];
-  if (k === 'review') return ['mimi'];
+  if (k === 'review' || k === 'bc') return ['mimi'];
   return [c.lead];
 }
-const TASK_WORD = { shoot: '拍攝', script: '腳本', review: 'AC', approve: '跟廠商過稿', publish: '發布上線', payment: '追匯款' };
+const TASK_WORD = { shoot: '拍攝', script: '腳本', review: 'AC', bc: 'BC', approve: '跟廠商過稿', publish: '發布上線', payment: '追匯款' };
 function buildDigest_(who, cases) {
   const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
   const tmr = Utilities.formatDate(new Date(Date.now() + 864e5), TZ, 'yyyy-MM-dd');

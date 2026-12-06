@@ -781,7 +781,10 @@ const STATUSES=['確定合作','On hold','過腳本中','剪輯中','過稿中',
 const ST_COLOR={'確定合作':'blue','On hold':'default','過腳本中':'cyan','剪輯中':'geekblue','過稿中':'purple','待發布':'orange','待匯款':'gold','未發布已結帳':'lime','已結案':'green'};
 const RANK={'確定合作':0,'On hold':0,'過腳本中':1,'剪輯中':2,'過稿中':3,'待發布':4,'待匯款':5,'未發布已結帳':5,'已結案':6};
 const SPECS=['Reels','配音','Threads','抖音','限動','廣告主','素材授權','圖文','與廠商協作','指定米米協作','指定00協作'];
-const MS=[['shoot','拍攝'],['script','腳本'],['review','AC'],['approve','廠商過稿'],['publish','上線'],['payment','匯款']];
+const BCT=false;
+const MS=[['shoot','拍攝'],['script','腳本'],['review','AC'],...(BCT?[['bc','BC']]:[]),['approve','廠商過稿'],['publish','上線'],['payment','匯款']];
+// 舊資料／暫存沒有新的時程（例如 BC）時補上空白
+const fixMs=cs=>{(cs||[]).forEach(c=>{c.ms=c.ms||{};MS.forEach(([k])=>{if(!c.ms[k])c.ms[k]={date:'',done:false}})});return cs};
 const MSL=Object.fromEntries(MS);
 const EXP_CATS=['交通','道具 / 服裝','餐飲','場地 / 其他'];
 const COLORS=['#F5222D','#FF4D4F','#FA541C','#FA8C16','#FAAD14','#FADB14','#D4B106','#A0D911','#52C41A','#389E0D','#13C2C2','#08979C',
@@ -853,12 +856,12 @@ const Data={
       if(token){
         // 先用上次存在手機裡的資料秒開，背景再跟 Google 同步
         let c=null;try{c=JSON.parse(LS.get(CACHE_KEY)||'null')}catch(e){}
-        if(c&&c.me&&c.users&&c.users[c.me]){S={users:c.users,cases:c.cases,expenses:c.expenses,settlements:c.settlements,chat:null};me=c.me;lastSync=c.at?new Date(c.at):null;
+        if(c&&c.me&&c.users&&c.users[c.me]){S={users:c.users,cases:fixMs(c.cases),expenses:c.expenses,settlements:c.settlements,chat:null};me=c.me;lastSync=c.at?new Date(c.at):null;
           setTimeout(async()=>{await Data.flush();Data.refresh()},0);return true}
         try{await Data.reload();return true}catch(e){if(/登入|token|過期/.test(String(e.message)))logoutQuiet();else throw e}
       }
       S={users:await call('apiPublic'),cases:[],expenses:[],settlements:{}};return false}
-    const raw=LS.get(DEMO_KEY);S=raw?JSON.parse(raw):demoData();me=LS.get('mizu_demo_me');return !!me;
+    const raw=LS.get(DEMO_KEY);S=raw?JSON.parse(raw):demoData();fixMs(S.cases);me=LS.get('mizu_demo_me');return !!me;
   },
   async login(u,pw){
     if(GAS){const t=await call('apiLogin',u,pw);if(!t)return false;token=t;LS.set('mizu_tok',t);await Data.flush();await Data.reload();return true}
@@ -871,7 +874,7 @@ const Data={
   // 讀取途中如果又改了東西（或還有沒送完的變更），這次讀到的是舊資料，不能蓋掉畫面上剛改好的內容
   async reload(){if(!GAS)return;const g0=Data._gen||0;const d=await call('apiLoad',token);
     if(me&&S&&(Data.outbox().length||(Data._gen||0)!==g0)){setTimeout(()=>Data.refresh(),3000);return}
-    me=d.me;const ch=S&&S.chat;S={users:d.users,cases:d.cases,expenses:d.expenses,settlements:d.settlements,chat:ch||null};
+    me=d.me;const ch=S&&S.chat;S={users:d.users,cases:fixMs(d.cases),expenses:d.expenses,settlements:d.settlements,chat:ch||null};
     Data.cache();lastSync=new Date();syncState='ok'},
   saveLocal(){if(!GAS)LS.set(DEMO_KEY,JSON.stringify(S))},
   // 寫進這台電腦；空間滿了就清掉舊功能留下的資料再試，還是不行就回傳 false
@@ -930,7 +933,7 @@ function lsInfo(){try{let t=0;const ks=Object.keys(localStorage).map(k=>{const n
 function autoReport(text,it){
   if(!GAS||!RPT||!token)return;
   const extra=it&&it.a&&it.a[0]&&it.a[0].id?`\n案件 id：${it.a[0].id}`+(it.a[0].ms?`，拍攝日送出 ${it.a[0].ms.shoot.date||'（空白）'}`:''):'';
-  call('apiReport',token,{text:'（自動回報）'+text+extra,page:page,ver:'11/29 14:55',ua:navigator.userAgent+' '+innerWidth+'x'+innerHeight,errors:ERRS.join('\n')+'\n'+lsInfo(),pending:Data.outbox().length}).catch(()=>{});
+  call('apiReport',token,{text:'（自動回報）'+text+extra,page:page,ver:'12/06 18:45',ua:navigator.userAgent+' '+innerWidth+'x'+innerHeight,errors:ERRS.join('\n')+'\n'+lsInfo(),pending:Data.outbox().length}).catch(()=>{});
 }
 const OUTBOX_KEY='mizu_outbox_v1';
 window.addEventListener('beforeunload',e=>{if(GAS&&Data.outbox().length){e.preventDefault();e.returnValue=''}});
@@ -954,7 +957,7 @@ function responsible(c,k){
   if(c.owner!=='mizu')return [c.owner];
   if(k==='shoot')return ['00','mimi'];
   if(k==='script')return ['00'];
-  if(k==='review')return ['mimi'];
+  if(k==='review'||k==='bc')return ['mimi'];
   return [c.lead];
 }
 function taskLabel(c,k){return k==='approve'?(c.owner==='mizu'?'跟廠商過稿':'廠商過稿'):k==='payment'?'追匯款':k==='publish'?'發布上線':MSL[k]}
@@ -968,7 +971,7 @@ const pubMonth=c=>c.month||ym(c.ms.shoot.date);
 const isPaid=c=>c.ms.payment.done;
 function applyDone(c,k,val){
   c.ms[k].done=val;if(!val)return null;
-  const map={script:'過腳本中',shoot:'剪輯中',review:'過稿中',approve:'待發布'};
+  const map={script:'過腳本中',shoot:'剪輯中',review:'過稿中',bc:'過稿中',approve:'待發布'};
   let next=map[k]||null;
   if(k==='publish')next=c.ms.payment.done?'已結案':'待匯款';
   if(k==='payment')next=c.ms.publish.done?'已結案':'未發布已結帳';
@@ -1503,6 +1506,7 @@ function openCropper(file,onDone){
   img.src=url;
 }
 const ANN=[
+...(BCT?[{id:'2026-12-06-1200',date:'12/06',title:'多了「BC」時程',items:[['BC','時程在 AC 後面多一個 BC，可以填日期、時間、打勾完成'],['日曆','BC 會跟其他時程一樣自動推到 Google 日曆，名稱是「BC｜案名」'],['篩選','日曆上方的篩選也可以只看 BC']]}]:[]),
 {id:'2026-11-29-1200',date:'11/29',title:'手機會自動同步了',items:[['同步','在電腦改完，手機切回網頁就會馬上更新，不用再等或重新整理']]},
 ...(IGD?[{id:'2026-11-28-1800',date:'11/28',title:'IG 數據面板 📊',items:[['數據','左邊多了「數據」，可以看每篇貼文的瀏覽、觸及、讚、留言、收藏、分享和互動率，每天早上 6 點自動更新'],['排序','點表格上方的欄位就能排序，🏆 是這段期間瀏覽前三名'],['連到案件','可以把業配貼文連到對應的案子']]}]:[]),
 {id:'2026-11-28-1200',date:'11/28',title:'規格多三個選項',items:[['規格','新增「與廠商協作」「指定米米協作」「指定00協作」，編輯案件時可以勾']]},
@@ -2086,7 +2090,7 @@ function openReport(){
     LS.set('mizu_rpt_seen',list.reduce((a,r)=>((r.doneAt||r.at)>a?(r.doneAt||r.at):a),LS.get('mizu_rpt_seen')||''))};
   b.onclick=async()=>{
     const t=inp.value.trim();if(!t){toast('請寫一下發生什麼事',true);return}
-    const r={text:t,page:page,ver:'11/29 14:55',ua:navigator.userAgent+' '+innerWidth+'x'+innerHeight,errors:ERRS.join('\n')+'\n'+lsInfo(),pending:Data.outbox?Data.outbox().length:0};
+    const r={text:t,page:page,ver:'12/06 18:45',ua:navigator.userAgent+' '+innerWidth+'x'+innerHeight,errors:ERRS.join('\n')+'\n'+lsInfo(),pending:Data.outbox?Data.outbox().length:0};
     b.disabled=true;
     try{
       if(GAS)await call('apiReport',token,r);
@@ -2137,7 +2141,7 @@ function renderProfile(){
     ${u.lineBound?`<div>每天晚上 9 點，會把你隔天要做的事和逾期項目傳到 LINE。</div><div class="hint">換手機或想重新綁定，再按一次下面的按鈕就好。</div>`:
       `<div>綁定之後，每天晚上 9 點會把你隔天要做的事傳到 LINE。</div>`}
     <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn${u.lineBound?'':' primary'}" id="lineCode">產生綁定碼</button><span id="lineOut"></span></div></div></div>
-  <div class="muted small" style="text-align:center;margin:-4px 0 12px">MIZU 版本 11/29 14:55</div>
+  <div class="muted small" style="text-align:center;margin:-4px 0 12px">MIZU 版本 12/06 18:45</div>
   <div class="card"><div class="card-h"><h3>修改密碼</h3><button class="btn" id="lo">登出</button></div><div class="card-b"><div class="form" style="max-width:640px">
     <div class="fi"><label>目前密碼</label><input class="inp" id="op" type="password" autocomplete="current-password"></div>
     <div class="fi"><label>新密碼（至少 6 個字，英文數字都可以）</label><input class="inp" id="np" type="password" autocomplete="new-password"></div>
