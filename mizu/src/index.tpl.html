@@ -413,7 +413,8 @@ body:has(#login:not(.hidden)) .uxbar{bottom:auto;top:calc(env(safe-area-inset-to
 .amt0{color:var(--text4)!important;font-weight:400!important;font-size:13px}
 .utoast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(env(safe-area-inset-bottom) + 136px);z-index:3000;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 16px;border-radius:14px;background:rgba(30,30,30,.92);color:#fff;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:utUp .32s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;max-width:92vw}
 @keyframes utUp{from{transform:translateY(28px) scale(.96);opacity:0}to{transform:none;opacity:1}}
-.utoast button{border:none;background:rgba(255,255,255,.15);color:#D3ADF7;font-weight:600;border-radius:8px;padding:6px 12px;font-size:14px}
+.utoast span{white-space:normal;min-width:0}
+.utoast button{flex:none;border:none;background:rgba(255,255,255,.15);color:#D3ADF7;font-weight:600;border-radius:8px;padding:6px 12px;font-size:14px}
 .ptr{height:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;color:var(--text3);font-size:12px;transition:height .2s}
 .ptr .spin{width:18px;height:18px;border-width:2px;margin-right:8px}
 .xfer2{margin:14px 0 6px;width:100%}
@@ -499,6 +500,15 @@ td.mgroup{display:table-cell}
 @media(max-width:768px){.igk{grid-template-columns:repeat(2,1fr)}.igd{display:none}.igm{display:block}}
 .calf{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
 .calf-b{border:1px solid var(--border,#d9d9d9);background:#fff;color:var(--text2);border-radius:14px;height:28px;padding:0 12px;font-size:13px;cursor:pointer}
+.pubn{margin-bottom:16px}
+.pubn-i{display:flex;align-items:center;gap:12px;padding:10px 24px;border-bottom:1px solid var(--split);cursor:pointer}
+.pubn-i .main{flex:1;min-width:0}
+.pubn-i .ttl{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pubn-i .meta{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12px;color:var(--text3)}
+.pubn-i .meta .tag+.tag{margin-left:0}
+.pubn-i label{display:flex;align-items:center;gap:8px;flex:none;font-size:13px;color:var(--text2)}
+.pubn-i input{width:150px}
+@media(max-width:768px){.pubn-i{padding:10px 16px;gap:8px}.pubn-i label span{display:none}.pubn-i input{width:132px;padding:0 6px}}
 .calf-b:hover{border-color:var(--primary);color:var(--primary)}
 .calf-b.on{background:var(--primary);border-color:var(--primary);color:#fff}
 .dp-top{margin:-4px 0 14px}
@@ -782,6 +792,7 @@ const ST_COLOR={'確定合作':'blue','On hold':'default','過腳本中':'cyan',
 const RANK={'確定合作':0,'On hold':0,'過腳本中':1,'剪輯中':2,'過稿中':3,'待發布':4,'待匯款':5,'未發布已結帳':5,'已結案':6};
 const SPECS=['Reels','配音','Threads','抖音','限動','廣告主','素材授權','圖文','與廠商協作','指定米米協作','指定00協作'];
 const BCT=__BCT__;
+const PUBN=__PUBN__;
 const MS=[['shoot','拍攝'],['script','腳本'],['review','AC'],...(BCT?[['bc','BC']]:[]),['approve','廠商過稿'],['publish','上線'],['payment','匯款']];
 // 舊資料／暫存沒有新的時程（例如 BC）時補上空白
 const fixMs=cs=>{(cs||[]).forEach(c=>{c.ms=c.ms||{};MS.forEach(([k])=>{if(!c.ms[k])c.ms[k]={date:'',done:false}})});return cs};
@@ -1155,6 +1166,34 @@ function taskItem(t){
     <div class="main"><div class="ttl">${esc(taskLabel(t.c,t.k))}・${esc(t.c.title)}</div><div class="meta">${otag(t.c.owner)}${t.k==='shoot'&&t.c.owner==='mizu'?'<span>兩人一起</span>':''}</div></div>
     <div class="rt">${when}</div></div>`;
 }
+// 還沒排上線：自己的＋Mizu 案，沒有上線日、也還沒上線的；拍完的排前面（放最久的在最上面）
+function pubNone(){
+  const a=S.cases.filter(c=>mine(c)&&c.status!=='已結案'&&c.status!=='On hold'&&!c.ms.publish.done&&!c.ms.publish.date);
+  const by=(x,y)=>(x.ms.shoot.date||'9').localeCompare(y.ms.shoot.date||'9');
+  return {shot:a.filter(c=>c.ms.shoot.done).sort(by),yet:a.filter(c=>!c.ms.shoot.done).sort(by)};
+}
+function pubnCard(){
+  if(!PUBN)return '';
+  const {shot,yet}=pubNone();if(!shot.length&&!yet.length)return '';
+  const row=c=>{const d=c.ms.shoot.date,n=d?diffDays(d,TODAY):0;
+    return `<div class="pubn-i" data-open="${c.id}"><div class="main"><div class="ttl">${esc(c.title)}</div><div class="meta">${otag(c.owner)}${stag(c.status)}<span>${c.ms.shoot.done?(d?(n>0?`拍完 ${n} 天`:'今天拍完'):'已拍完'):d?'拍攝 '+md(d):'還沒排拍攝'}</span></div></div>
+      ${canEdit(c)?`<label><span>上線日</span><input class="inp" type="date" data-pub="${c.id}" aria-label="${esc(c.title)} 上線日"></label>`:''}</div>`};
+  return `<div class="card pubn"><div class="card-h"><h3>還沒排上線 ${shot.length+yet.length}</h3><span class="muted small">選好日期就直接存檔</span></div>
+    <div class="sec"><span class="dot" style="background:var(--error)"></span>已經拍完 ${shot.length}</div>${shot.map(row).join('')||'<div class="empty">拍完的片都排好上線了 ✨</div>'}
+    ${yet.length?`<div class="sec" id="pubnT" style="cursor:pointer"><span class="dot" style="background:var(--text4)"></span>還沒拍 ${yet.length}　<span style="color:var(--primary)">${ui.pubnOpen?'收起':'展開'}</span></div>${ui.pubnOpen?yet.map(row).join(''):''}`:''}</div>`;
+}
+function bindPubn(){
+  const t=document.getElementById('pubnT');if(t)t.onclick=()=>{ui.pubnOpen=!ui.pubnOpen;renderHome()};
+  M().querySelectorAll('.pubn-i label').forEach(l=>l.addEventListener('click',e=>e.stopPropagation()));
+  M().querySelectorAll('[data-pub]').forEach(i=>i.onchange=async()=>{
+    const v=i.value,c=S.cases.find(x=>x.id===i.dataset.pub);
+    if(!c||!v||v<'2020')return; // 用鍵盤打年份打到一半
+    const same=S.cases.filter(x=>x.id!==c.id&&mine(x)&&x.ms.publish.date===v).map(x=>x.title);
+    c.ms.publish.date=v;c.updatedBy=me;renderHome();
+    undoToast(`${c.title}・${md(v)} 上線`+(same.length?`（同一天還有：${same.join('、')}）`:''),()=>{c.ms.publish.date='';c.updatedBy=me;route();Data.run('apiSaveCase',c)});
+    await Data.run('apiSaveCase',c);
+  });
+}
 function renderHome(){
   newBtn();
   const inc=incomeFor(me,ym(TODAY));
@@ -1175,6 +1214,7 @@ function renderHome(){
     <div class="card stat"><div class="t">待收款（我負責追的）</div><div class="v" style="color:${pending.length?'#D48806':'inherit'}">${money(pending.reduce((s,c)=>s+(c.amount||0),0))}</div><div class="h">${pending.length} 筆已上線、廠商還沒匯</div></div>
     <div class="card stat"><div class="t">進行中案件</div><div class="v">${active.length}</div><div class="h">自己的 + Mizu</div></div>
   </div>
+  ${pubnCard()}
   <div class="row c21">
     <div class="card"><div class="card-h"><h3>待辦</h3><span class="muted small">只顯示你要做的事・打勾就完成</span></div>
       <div class="sec"><span class="dot" style="background:var(--error)"></span>已逾期 ${over.length+old.length}</div>${over.map(taskItem).join('')||(old.length?'':'<div class="empty">沒有逾期的事 ✨</div>')}
@@ -1204,7 +1244,7 @@ function renderHome(){
     setTimeout(()=>{f.classList.add('bye');setTimeout(()=>doneTask(b.dataset.fcid,b.dataset.k,b),320)},350)});
   if(document.getElementById('oldAll'))document.getElementById('oldAll').onclick=async()=>{const cs=new Set();old.forEach(t=>{applyDone(t.c,t.k,true);t.c.updatedBy=me;cs.add(t.c)});
     undoToast(`已把 ${old.length} 件舊待辦標完成`,null);route();for(const c of cs)await Data.run('apiSaveCase',c)};
-  bindOpen(M());
+  bindOpen(M());bindPubn();
   if(document.getElementById('hbHome'))document.getElementById('hbHome').onclick=()=>openBulkShoot();
   document.getElementById('tl').onclick=()=>{ui.laterOpen=!ui.laterOpen;renderHome()};
   document.getElementById('toCal').onclick=e=>{e.preventDefault();page='calendar';route()};
@@ -1506,6 +1546,7 @@ function openCropper(file,onDone){
   img.src=url;
 }
 const ANN=[
+...(PUBN?[{id:'2026-12-07-2300',date:'12/07',title:'首頁看得到哪些片還沒排上線',items:[['還沒排上線','首頁會列出還沒排上線日的片，拍完的排在最前面、放最久的在最上面'],['直接排','在那一列選日期就會存檔，Google 日曆也會更新；同一天已經有別的片要上線會提醒你']]}]:[]),
 ...(BCT?[{id:'2026-12-06-1200',date:'12/06',title:'多了「BC」時程',items:[['BC','時程在 AC 後面多一個 BC，可以填日期、時間、打勾完成'],['日曆','BC 會跟其他時程一樣自動推到 Google 日曆，名稱是「BC｜案名」'],['篩選','日曆上方的篩選也可以只看 BC']]}]:[]),
 {id:'2026-11-29-1200',date:'11/29',title:'手機會自動同步了',items:[['同步','在電腦改完，手機切回網頁就會馬上更新，不用再等或重新整理']]},
 ...(IGD?[{id:'2026-11-28-1800',date:'11/28',title:'IG 數據面板 📊',items:[['數據','左邊多了「數據」，可以看每篇貼文的瀏覽、觸及、讚、留言、收藏、分享和互動率，每天早上 6 點自動更新'],['排序','點表格上方的欄位就能排序，🏆 是這段期間瀏覽前三名'],['連到案件','可以把業配貼文連到對應的案子']]}]:[]),
