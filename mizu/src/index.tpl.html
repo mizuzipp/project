@@ -503,7 +503,7 @@ td.mgroup{display:table-cell}
 .pubn{margin-bottom:16px}
 .pubn-b{display:grid;grid-template-columns:280px minmax(0,1fr)}
 .pubn-l{border-right:1px solid var(--split);min-width:0}
-.pubn-i{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--split);padding:10px 16px 10px 24px;cursor:pointer;font:inherit;color:inherit}
+.pubn-i{display:block;width:100%;box-sizing:border-box;text-align:left;background:none;border:none;border-bottom:1px solid var(--split);padding:10px 16px 10px 24px;cursor:pointer;font:inherit;color:inherit}
 .pubn-i:hover{background:var(--fill)}
 .pubn-i.on{background:var(--primary-bg);box-shadow:inset 3px 0 0 var(--primary)}
 .pubn-i .ttl{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -524,7 +524,7 @@ td.mgroup{display:table-cell}
 .pubn-d.today .n b{background:var(--primary);color:#fff;border-radius:4px;padding:0 5px}
 .pubn.picking .pubn-d:not(.past){cursor:pointer}
 .pubn.picking .pubn-d:not(.past):hover,.pubn-d.over{border:1px solid var(--primary);background:var(--primary-bg)}
-.pubn-x{display:block;width:100%;border:none;text-align:left;font:inherit;font-size:12px;line-height:16px;margin-top:3px;padding:2px 5px;border-radius:4px;cursor:pointer;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all;background:color-mix(in srgb,var(--oc) 12%,#fff);color:color-mix(in srgb,var(--oc) 70%,#000)}
+.pubn-x{box-sizing:border-box;width:100%;border:none;text-align:left;font:inherit;font-size:12px;line-height:16px;margin-top:3px;padding:2px 5px;border-radius:4px;cursor:pointer;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all;background:color-mix(in srgb,var(--oc) 12%,#fff);color:color-mix(in srgb,var(--oc) 70%,#000)}
 .pubn-x.done{opacity:.5}
 .pubn-x.on{outline:2px solid var(--primary)}
 @media(max-width:768px){.pubn-b{grid-template-columns:minmax(0,1fr)}.pubn-l{border-right:none}.pubn-ls{display:flex;overflow-x:auto;gap:8px;padding:10px 12px;border-bottom:1px solid var(--split)}.pubn-i{flex:none;width:168px;border:1px solid var(--split);border-radius:8px;padding:8px 10px}.pubn-i.on{box-shadow:none;border-color:var(--primary)}.pubn-c{padding:10px 8px 12px}.pubn-g{gap:2px}.pubn-d{min-height:60px;padding:3px}.pubn-x{font-size:10px;line-height:13px;padding:1px 3px}.pubn-d .n em{font-size:10px}}
@@ -1196,13 +1196,13 @@ function pubnCard(){
   const {shot,yet}=pubNone();
   const m=ui.pubM||(ui.pubM=ym(TODAY)),sel=S.cases.find(c=>c.id===ui.pubSel);
   const item=c=>{const d=c.ms.shoot.date,n=d?diffDays(d,TODAY):0;
-    return `<button class="pubn-i ${sel===c?'on':''}" draggable="true" data-ps="${c.id}"><span class="ttl">${esc(c.title)}</span><span class="meta">${otag(c.owner)}${stag(c.status)}<span>${c.ms.shoot.done?(d?(n>0?`拍完 ${n} 天`:'今天拍完'):'已拍完'):d?'拍攝 '+md(d):'還沒排拍攝'}</span></span></button>`};
+    return `<div role="button" tabindex="0" class="pubn-i ${sel===c?'on':''}" draggable="true" data-ps="${c.id}"><span class="ttl">${esc(c.title)}</span><span class="meta">${otag(c.owner)}${stag(c.status)}<span>${c.ms.shoot.done?(d?(n>0?`拍完 ${n} 天`:'今天拍完'):'已拍完'):d?'拍攝 '+md(d):'還沒排拍攝'}</span></span></div>`};
   const [y,mm]=m.split('-').map(Number),lead=new Date(y,mm-1,1).getDay(),len=new Date(y,mm,0).getDate();
   const days=[...Array(len)].map((_,i)=>m+'-'+pad(i+1));
   const on=d=>S.cases.filter(c=>mine(c)&&c.status!=='On hold'&&c.ms.publish.date===d);
   const free=days.filter(d=>d>=TODAY&&!on(d).length).length;
   const cell=d=>{const a=on(d),past=d<TODAY,f=!past&&!a.length;
-    return `<div class="pubn-d ${past?'past':''} ${f?'free':''} ${d===TODAY?'today':''}" data-pd="${d}"><div class="n"><b>${+d.slice(8)}</b>${f?'<em>可排</em>':''}</div>${a.map(c=>`<button class="pubn-x ${c.ms.publish.done?'done':''} ${sel===c?'on':''}" style="--oc:${ocol(c.owner)}" title="${esc(c.title)}" data-px="${c.id}" ${!c.ms.publish.done&&canEdit(c)?'draggable="true"':''}>${c.ms.publish.done?'✓ ':''}${esc(c.title)}</button>`).join('')}</div>`};
+    return `<div class="pubn-d ${past?'past':''} ${f?'free':''} ${d===TODAY?'today':''}" data-pd="${d}"><div class="n"><b>${+d.slice(8)}</b>${f?'<em>可排</em>':''}</div>${a.map(c=>`<div role="button" tabindex="0" class="pubn-x ${c.ms.publish.done?'done':''} ${sel===c?'on':''}" style="--oc:${ocol(c.owner)}" title="${esc(c.title)}" data-px="${c.id}" ${!c.ms.publish.done&&canEdit(c)?'draggable="true"':''}>${c.ms.publish.done?'✓ ':''}${esc(c.title)}</div>`).join('')}</div>`};
   return `<div class="card pubn ${sel?'picking':''}"><div class="card-h"><h3>排上線</h3><span class="muted small">先點片，再點日期</span></div>
    <div class="pubn-b"><div class="pubn-l">
     <div class="sec"><span class="dot" style="background:var(--error)"></span>拍完還沒排 ${shot.length}</div><div class="pubn-ls">${shot.map(item).join('')||'<div class="empty">拍完的片都排好了 ✨</div>'}</div>
@@ -1234,6 +1234,7 @@ function bindPubn(){
   q('[data-px]',b=>b.onclick=e=>{if(ui.pubSel&&ui.pubSel!==b.dataset.px)return;e.stopPropagation();const c=get(b.dataset.px);
     if(c.ms.publish.done||!canEdit(c))return openCase(c.id);ui.pubSel=ui.pubSel?null:c.id;pubnDraw()});
   q('[data-pa]',b=>b.onclick=()=>{const c=get(ui.pubSel),a=b.dataset.pa;if(!c)return;if(a==='open')openCase(c.id);else if(a==='clear')pubnSet(c,'');else{ui.pubSel=null;pubnDraw()}});
+  q('[role=button]',b=>b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}});
   q('[draggable=true]',b=>b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.ps||b.dataset.px));
   q('.pubn-d:not(.past)',d=>{
     d.onclick=()=>{const c=get(ui.pubSel);if(c)pubnSet(c,d.dataset.pd);else if(d.classList.contains('free'))toast('先點一支片，再點日期')};
@@ -1260,7 +1261,6 @@ function renderHome(){
     <div class="card stat"><div class="t">待收款（我負責追的）</div><div class="v" style="color:${pending.length?'#D48806':'inherit'}">${money(pending.reduce((s,c)=>s+(c.amount||0),0))}</div><div class="h">${pending.length} 筆已上線、廠商還沒匯</div></div>
     <div class="card stat"><div class="t">進行中案件</div><div class="v">${active.length}</div><div class="h">自己的 + Mizu</div></div>
   </div>
-  ${pubnCard()}
   <div class="row c21">
     <div class="card"><div class="card-h"><h3>待辦</h3><span class="muted small">只顯示你要做的事・打勾就完成</span></div>
       <div class="sec"><span class="dot" style="background:var(--error)"></span>已逾期 ${over.length+old.length}</div>${over.map(taskItem).join('')||(old.length?'':'<div class="empty">沒有逾期的事 ✨</div>')}
@@ -1275,7 +1275,8 @@ function renderHome(){
       ${days.map(d=>{const e=evs(d),dt=new Date(d+'T00:00:00');return `<div class="day ${d===TODAY?'today':''}"><div class="dh"><b>${dt.getMonth()+1}/${dt.getDate()}</b>週${WK[dt.getDay()]}${d===TODAY?'・今天':''}</div>
         ${e.map(x=>`<div class="ev ${x.done?'done':''}" data-open="${x.c.id}"><span class="dot" style="background:${ocol(x.c.owner)}"></span>${tpre(x.c,x.k)}${esc(MSL[x.k])}・${esc(x.c.title)}${NEWF&&x.k==='shoot'&&e.filter(y=>y.k==='shoot').length>1?'<span class="clash">撞期</span>':''}</div>`).join('')||'<div class="muted small">—</div>'}</div>`}).join('')}
     </div></div>
-  </div>`;
+  </div>
+  ${pubnCard()}`;
   const doneTask=async(cid,k,b)=>{
     const c=S.cases.find(x=>x.id===cid);
     if(ui.uxd){const prev={status:c.status,done:c.ms[k].done};const ch=applyDone(c,k,true);c.updatedBy=me;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
