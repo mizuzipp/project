@@ -1242,7 +1242,7 @@ function relDay(d){const n=diffDays(TODAY,d);return n===0?'今天':n===1?'明天
 function renderDetail(c){
   const el=document.getElementById('dpane');if(!el)return;
   if(!c){el.innerHTML='<div class="dp-empty">點左邊的案子看詳情</div>';return}
-  const ed=canEdit(c),ks=MS.map(([k])=>k),nx=ks.find(k=>!c.ms[k].done);
+  const ed=canEdit(c),ks=MS.map(([k])=>k),nx=ks.find(k=>!c.ms[k].done&&!(k==='bc'&&!c.ms[k].date));
   el.innerHTML=`<div class="dp">
     <div class="dp-h"><div style="min-width:0"><div class="dp-t">${esc(c.title)}</div><div class="dp-tags">${otag(c.owner)}${stag(c.status)}${c.owner==='mizu'?`<span class="muted small">收款 ${esc(NAMES[c.lead])}</span>`:''}</div></div>
       <div class="dp-amt"><b>${c.amount?money(c.amount):'—'}</b><small>實拿金額</small></div></div>
