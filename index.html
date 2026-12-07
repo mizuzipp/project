@@ -501,14 +501,33 @@ td.mgroup{display:table-cell}
 .calf{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
 .calf-b{border:1px solid var(--border,#d9d9d9);background:#fff;color:var(--text2);border-radius:14px;height:28px;padding:0 12px;font-size:13px;cursor:pointer}
 .pubn{margin-bottom:16px}
-.pubn-i{display:flex;align-items:center;gap:12px;padding:10px 24px;border-bottom:1px solid var(--split);cursor:pointer}
-.pubn-i .main{flex:1;min-width:0}
-.pubn-i .ttl{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pubn-b{display:grid;grid-template-columns:280px minmax(0,1fr)}
+.pubn-l{border-right:1px solid var(--split);min-width:0}
+.pubn-i{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--split);padding:10px 16px 10px 24px;cursor:pointer;font:inherit;color:inherit}
+.pubn-i:hover{background:var(--fill)}
+.pubn-i.on{background:var(--primary-bg);box-shadow:inset 3px 0 0 var(--primary)}
+.pubn-i .ttl{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pubn-i .meta{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12px;color:var(--text3)}
 .pubn-i .meta .tag+.tag{margin-left:0}
-.pubn-i label{display:flex;align-items:center;gap:8px;flex:none;font-size:13px;color:var(--text2)}
-.pubn-i input{width:150px}
-@media(max-width:768px){.pubn-i{padding:10px 16px;gap:8px}.pubn-i label span{display:none}.pubn-i input{width:132px;padding:0 6px}}
+.pubn-c{padding:12px 16px 16px;min-width:0}
+.pubn-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pubn-h .sp{flex:1}
+.pubn-bar{background:var(--primary-bg);border:1px solid var(--primary-border);border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pubn-bar>span{flex:1;min-width:140px}
+.pubn-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.pubn-g .w{text-align:center;font-size:12px;color:var(--text3);padding:2px 0}
+.pubn-d{min-height:68px;border:1px solid var(--split);border-radius:6px;padding:4px;min-width:0;background:#fff}
+.pubn-d.past{background:var(--fill);color:var(--text4)}
+.pubn-d.free{background:#F6FFED;border:1px dashed #95DE64}
+.pubn-d .n{font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.pubn-d .n em{font-style:normal;color:#389E0D;font-size:11px}
+.pubn-d.today .n b{background:var(--primary);color:#fff;border-radius:4px;padding:0 5px}
+.pubn.picking .pubn-d:not(.past){cursor:pointer}
+.pubn.picking .pubn-d:not(.past):hover,.pubn-d.over{border:1px solid var(--primary);background:var(--primary-bg)}
+.pubn-x{display:block;width:100%;border:none;text-align:left;font:inherit;font-size:12px;line-height:16px;margin-top:3px;padding:2px 5px;border-radius:4px;cursor:pointer;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all;background:color-mix(in srgb,var(--oc) 12%,#fff);color:color-mix(in srgb,var(--oc) 70%,#000)}
+.pubn-x.done{opacity:.5}
+.pubn-x.on{outline:2px solid var(--primary)}
+@media(max-width:768px){.pubn-b{grid-template-columns:minmax(0,1fr)}.pubn-l{border-right:none}.pubn-ls{display:flex;overflow-x:auto;gap:8px;padding:10px 12px;border-bottom:1px solid var(--split)}.pubn-i{flex:none;width:168px;border:1px solid var(--split);border-radius:8px;padding:8px 10px}.pubn-i.on{box-shadow:none;border-color:var(--primary)}.pubn-c{padding:10px 8px 12px}.pubn-g{gap:2px}.pubn-d{min-height:60px;padding:3px}.pubn-x{font-size:10px;line-height:13px;padding:1px 3px}.pubn-d .n em{font-size:10px}}
 .calf-b:hover{border-color:var(--primary);color:var(--primary)}
 .calf-b.on{background:var(--primary);border-color:var(--primary);color:#fff}
 .dp-top{margin:-4px 0 14px}
@@ -944,7 +963,7 @@ function lsInfo(){try{let t=0;const ks=Object.keys(localStorage).map(k=>{const n
 function autoReport(text,it){
   if(!GAS||!RPT||!token)return;
   const extra=it&&it.a&&it.a[0]&&it.a[0].id?`\n案件 id：${it.a[0].id}`+(it.a[0].ms?`，拍攝日送出 ${it.a[0].ms.shoot.date||'（空白）'}`:''):'';
-  call('apiReport',token,{text:'（自動回報）'+text+extra,page:page,ver:'12/07 22:28',ua:navigator.userAgent+' '+innerWidth+'x'+innerHeight,errors:ERRS.join('\n')+'\n'+lsInfo(),pending:Data.outbox().length}).catch(()=>{});
+  call('apiReport',token,{text:'（自動回報）'+text+extra,page:page,ver:'12/07 22:32',ua:navigator.userAgent+' '+innerWidth+'x'+innerHeight,errors:ERRS.join('\n')+'\n'+lsInfo(),pending:Data.outbox().length}).catch(()=>{});
 }
 const OUTBOX_KEY='mizu_outbox_v1';
 window.addEventListener('beforeunload',e=>{if(GAS&&Data.outbox().length){e.preventDefault();e.returnValue=''}});
@@ -1174,25 +1193,52 @@ function pubNone(){
 }
 function pubnCard(){
   if(!PUBN)return '';
-  const {shot,yet}=pubNone();if(!shot.length&&!yet.length)return '';
-  const row=c=>{const d=c.ms.shoot.date,n=d?diffDays(d,TODAY):0;
-    return `<div class="pubn-i" data-open="${c.id}"><div class="main"><div class="ttl">${esc(c.title)}</div><div class="meta">${otag(c.owner)}${stag(c.status)}<span>${c.ms.shoot.done?(d?(n>0?`拍完 ${n} 天`:'今天拍完'):'已拍完'):d?'拍攝 '+md(d):'還沒排拍攝'}</span></div></div>
-      ${canEdit(c)?`<label><span>上線日</span><input class="inp" type="date" data-pub="${c.id}" aria-label="${esc(c.title)} 上線日"></label>`:''}</div>`};
-  return `<div class="card pubn"><div class="card-h"><h3>還沒排上線 ${shot.length+yet.length}</h3><span class="muted small">選好日期就直接存檔</span></div>
-    <div class="sec"><span class="dot" style="background:var(--error)"></span>已經拍完 ${shot.length}</div>${shot.map(row).join('')||'<div class="empty">拍完的片都排好上線了 ✨</div>'}
-    ${yet.length?`<div class="sec" id="pubnT" style="cursor:pointer"><span class="dot" style="background:var(--text4)"></span>還沒拍 ${yet.length}　<span style="color:var(--primary)">${ui.pubnOpen?'收起':'展開'}</span></div>${ui.pubnOpen?yet.map(row).join(''):''}`:''}</div>`;
+  const {shot,yet}=pubNone();
+  const m=ui.pubM||(ui.pubM=ym(TODAY)),sel=S.cases.find(c=>c.id===ui.pubSel);
+  const item=c=>{const d=c.ms.shoot.date,n=d?diffDays(d,TODAY):0;
+    return `<button class="pubn-i ${sel===c?'on':''}" draggable="true" data-ps="${c.id}"><span class="ttl">${esc(c.title)}</span><span class="meta">${otag(c.owner)}${stag(c.status)}<span>${c.ms.shoot.done?(d?(n>0?`拍完 ${n} 天`:'今天拍完'):'已拍完'):d?'拍攝 '+md(d):'還沒排拍攝'}</span></span></button>`};
+  const [y,mm]=m.split('-').map(Number),lead=new Date(y,mm-1,1).getDay(),len=new Date(y,mm,0).getDate();
+  const days=[...Array(len)].map((_,i)=>m+'-'+pad(i+1));
+  const on=d=>S.cases.filter(c=>mine(c)&&c.status!=='On hold'&&c.ms.publish.date===d);
+  const free=days.filter(d=>d>=TODAY&&!on(d).length).length;
+  const cell=d=>{const a=on(d),past=d<TODAY,f=!past&&!a.length;
+    return `<div class="pubn-d ${past?'past':''} ${f?'free':''} ${d===TODAY?'today':''}" data-pd="${d}"><div class="n"><b>${+d.slice(8)}</b>${f?'<em>可排</em>':''}</div>${a.map(c=>`<button class="pubn-x ${c.ms.publish.done?'done':''} ${sel===c?'on':''}" style="--oc:${ocol(c.owner)}" title="${esc(c.title)}" data-px="${c.id}" ${!c.ms.publish.done&&canEdit(c)?'draggable="true"':''}>${c.ms.publish.done?'✓ ':''}${esc(c.title)}</button>`).join('')}</div>`};
+  return `<div class="card pubn ${sel?'picking':''}"><div class="card-h"><h3>排上線</h3><span class="muted small">先點片，再點日期</span></div>
+   <div class="pubn-b"><div class="pubn-l">
+    <div class="sec"><span class="dot" style="background:var(--error)"></span>拍完還沒排 ${shot.length}</div><div class="pubn-ls">${shot.map(item).join('')||'<div class="empty">拍完的片都排好了 ✨</div>'}</div>
+    ${yet.length?`<div class="sec" id="pubnT" style="cursor:pointer"><span class="dot" style="background:var(--text4)"></span>還沒拍 ${yet.length}　<span style="color:var(--primary)">${ui.pubnOpen?'收起':'展開'}</span></div>${ui.pubnOpen?`<div class="pubn-ls">${yet.map(item).join('')}</div>`:''}`:''}
+   </div><div class="pubn-c">
+    <div class="pubn-h"><button class="btn sm" data-pm="-1" aria-label="上個月">‹</button><b>${ymLabel(m)}</b><button class="btn sm" data-pm="1" aria-label="下個月">›</button><span class="sp"></span><span class="small" style="color:#389E0D">還有 ${free} 天可以排</span></div>
+    ${sel?`<div class="pubn-bar"><span>${sel.ms.publish.date?'要把':'要排'}「<b>${esc(sel.title)}</b>」${sel.ms.publish.date?'改到哪天？':'，點一個日期'}</span><button class="btn sm" data-pa="open">看案件</button>${sel.ms.publish.date?'<button class="btn sm" data-pa="clear">拿掉日期</button>':''}<button class="btn sm" data-pa="x">取消</button></div>`:''}
+    <div class="pubn-g">${[...WK].map(w=>`<div class="w">${w}</div>`).join('')}${'<div></div>'.repeat(lead)}${days.map(cell).join('')}</div>
+   </div></div></div>`;
+}
+// 只重畫這張卡，捲動位置才不會跑掉
+function pubnDraw(){const o=M().querySelector('.pubn');if(!o)return;const xs=[...o.querySelectorAll('.pubn-ls')].map(e=>e.scrollLeft);o.outerHTML=pubnCard();[...M().querySelectorAll('.pubn-ls')].forEach((e,i)=>{e.scrollLeft=xs[i]||0});bindPubn()}
+async function pubnSet(c,v){
+  const old=c.ms.publish.date;ui.pubSel=null;
+  if(!canEdit(c)||c.ms.publish.done||old===v){pubnDraw();return}
+  const same=v?S.cases.filter(x=>x.id!==c.id&&mine(x)&&x.status!=='On hold'&&x.ms.publish.date===v).map(x=>x.title):[];
+  const early=v&&c.ms.shoot.date&&!c.ms.shoot.done&&v<c.ms.shoot.date;
+  c.ms.publish.date=v;c.updatedBy=me;renderHome();
+  undoToast(v?`${c.title}・${md(v)}上線`+(same.length?`（同天還有：${same.join('、')}）`:'')+(early?'（比拍攝日早！）':''):`${c.title} 的上線日拿掉了`,()=>{const n=S.cases.find(x=>x.id===c.id)||c;n.ms.publish.date=old;n.updatedBy=me;route();Data.run('apiSaveCase',n)});
+  await Data.run('apiSaveCase',c);
 }
 function bindPubn(){
-  const t=document.getElementById('pubnT');if(t)t.onclick=()=>{ui.pubnOpen=!ui.pubnOpen;renderHome()};
-  M().querySelectorAll('.pubn-i label').forEach(l=>l.addEventListener('click',e=>e.stopPropagation()));
-  M().querySelectorAll('[data-pub]').forEach(i=>i.onchange=async()=>{
-    const v=i.value,c=S.cases.find(x=>x.id===i.dataset.pub);
-    if(!c||!v||v<'2020')return; // 用鍵盤打年份打到一半
-    const same=S.cases.filter(x=>x.id!==c.id&&mine(x)&&x.ms.publish.date===v).map(x=>x.title);
-    c.ms.publish.date=v;c.updatedBy=me;renderHome();
-    undoToast(`${c.title}・${md(v)} 上線`+(same.length?`（同一天還有：${same.join('、')}）`:''),()=>{c.ms.publish.date='';c.updatedBy=me;route();Data.run('apiSaveCase',c)});
-    await Data.run('apiSaveCase',c);
-  });
+  const o=M().querySelector('.pubn');if(!o)return;
+  const q=(x,f)=>o.querySelectorAll(x).forEach(f),get=id=>S.cases.find(c=>c.id===id);
+  const t=document.getElementById('pubnT');if(t)t.onclick=()=>{ui.pubnOpen=!ui.pubnOpen;pubnDraw()};
+  q('[data-pm]',b=>b.onclick=()=>{ui.pubM=shiftMonth(ui.pubM,+b.dataset.pm);pubnDraw()});
+  q('[data-ps]',b=>b.onclick=()=>{ui.pubSel=ui.pubSel===b.dataset.ps?null:b.dataset.ps;pubnDraw()});
+  // 沒選片時點月曆上的片＝選起來改日期（已上線的直接看案件）；已選片時當成點那一天
+  q('[data-px]',b=>b.onclick=e=>{if(ui.pubSel&&ui.pubSel!==b.dataset.px)return;e.stopPropagation();const c=get(b.dataset.px);
+    if(c.ms.publish.done||!canEdit(c))return openCase(c.id);ui.pubSel=ui.pubSel?null:c.id;pubnDraw()});
+  q('[data-pa]',b=>b.onclick=()=>{const c=get(ui.pubSel),a=b.dataset.pa;if(!c)return;if(a==='open')openCase(c.id);else if(a==='clear')pubnSet(c,'');else{ui.pubSel=null;pubnDraw()}});
+  q('[draggable=true]',b=>b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.ps||b.dataset.px));
+  q('.pubn-d:not(.past)',d=>{
+    d.onclick=()=>{const c=get(ui.pubSel);if(c)pubnSet(c,d.dataset.pd);else if(d.classList.contains('free'))toast('先點一支片，再點日期')};
+    d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
+    d.ondrop=e=>{e.preventDefault();d.classList.remove('over');const c=get(e.dataTransfer.getData('text/plain'));if(c)pubnSet(c,d.dataset.pd)}});
 }
 function renderHome(){
   newBtn();
@@ -1546,7 +1592,7 @@ function openCropper(file,onDone){
   img.src=url;
 }
 const ANN=[
-...(PUBN?[{id:'2026-12-07-2300',date:'12/07',title:'首頁看得到哪些片還沒排上線',items:[['還沒排上線','首頁會列出還沒排上線日的片，拍完的排在最前面、放最久的在最上面'],['直接排','在那一列選日期就會存檔，Google 日曆也會更新；同一天已經有別的片要上線會提醒你']]}]:[]),
+...(PUBN?[{id:'2026-12-07-2300',date:'12/07',title:'首頁可以排上線了',items:[['排上線','首頁列出還沒排上線的片，旁邊的月曆看得到哪天已經有片、哪天可以排（綠色）'],['怎麼排','先點片再點日期，電腦也可以直接拖過去，會自動存檔、更新 Google 日曆'],['改日期','點月曆上的片，再點新的日期']]}]:[]),
 ...(BCT?[{id:'2026-12-06-1200',date:'12/06',title:'多了「BC」時程',items:[['BC','時程在 AC 後面多一個 BC，可以填日期、時間、打勾完成'],['日曆','BC 會跟其他時程一樣自動推到 Google 日曆，名稱是「BC｜案名」'],['篩選','日曆上方的篩選也可以只看 BC']]}]:[]),
 {id:'2026-11-29-1200',date:'11/29',title:'手機會自動同步了',items:[['同步','在電腦改完，手機切回網頁就會馬上更新，不用再等或重新整理']]},
 ...(IGD?[{id:'2026-11-28-1800',date:'11/28',title:'IG 數據面板 📊',items:[['數據','左邊多了「數據」，可以看每篇貼文的瀏覽、觸及、讚、留言、收藏、分享和互動率，每天早上 6 點自動更新'],['排序','點表格上方的欄位就能排序，🏆 是這段期間瀏覽前三名'],['連到案件','可以把業配貼文連到對應的案子']]}]:[]),
@@ -2131,7 +2177,7 @@ function openReport(){
     LS.set('mizu_rpt_seen',list.reduce((a,r)=>((r.doneAt||r.at)>a?(r.doneAt||r.at):a),LS.get('mizu_rpt_seen')||''))};
   b.onclick=async()=>{
     const t=inp.value.trim();if(!t){toast('請寫一下發生什麼事',true);return}
-    const r={text:t,page:page,ver:'12/07 22:28',ua:navigator.userAgent+' '+innerWidth+'x'+innerHeight,errors:ERRS.join('\n')+'\n'+lsInfo(),pending:Data.outbox?Data.outbox().length:0};
+    const r={text:t,page:page,ver:'12/07 22:32',ua:navigator.userAgent+' '+innerWidth+'x'+innerHeight,errors:ERRS.join('\n')+'\n'+lsInfo(),pending:Data.outbox?Data.outbox().length:0};
     b.disabled=true;
     try{
       if(GAS)await call('apiReport',token,r);
@@ -2182,7 +2228,7 @@ function renderProfile(){
     ${u.lineBound?`<div>每天晚上 9 點，會把你隔天要做的事和逾期項目傳到 LINE。</div><div class="hint">換手機或想重新綁定，再按一次下面的按鈕就好。</div>`:
       `<div>綁定之後，每天晚上 9 點會把你隔天要做的事傳到 LINE。</div>`}
     <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn${u.lineBound?'':' primary'}" id="lineCode">產生綁定碼</button><span id="lineOut"></span></div></div></div>
-  <div class="muted small" style="text-align:center;margin:-4px 0 12px">MIZU 版本 12/07 22:28</div>
+  <div class="muted small" style="text-align:center;margin:-4px 0 12px">MIZU 版本 12/07 22:32</div>
   <div class="card"><div class="card-h"><h3>修改密碼</h3><button class="btn" id="lo">登出</button></div><div class="card-b"><div class="form" style="max-width:640px">
     <div class="fi"><label>目前密碼</label><input class="inp" id="op" type="password" autocomplete="current-password"></div>
     <div class="fi"><label>新密碼（至少 6 個字，英文數字都可以）</label><input class="inp" id="np" type="password" autocomplete="new-password"></div>
